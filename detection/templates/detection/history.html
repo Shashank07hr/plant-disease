@@ -1,0 +1,32 @@
+{% extends 'detection/base.html' %}
+{% block title %}Detection History{% endblock %}
+
+{% block content %}
+<div class="history-page">
+    <div class="page-header">
+        <h1>Detection History</h1>
+        <p>{{ detections.count }} total analyses</p>
+    </div>
+    {% if detections %}
+    <div class="detections-grid large">
+        {% for d in detections %}
+        <a href="{% url 'result' d.pk %}" class="detection-card {% if d.is_healthy %}healthy{% else %}diseased{% endif %}">
+            <div class="card-img">
+                <img src="{{ d.image.url }}" alt="{{ d.plant_name }}">
+                <span class="card-badge">{{ d.confidence }}%</span>
+            </div>
+            <div class="card-body">
+                <p class="card-plant">{{ d.plant_name }}</p>
+                <p class="card-disease">{{ d.disease_name }}</p>
+                <p class="card-date">{{ d.created_at|date:"M d, Y · H:i" }}</p>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>🌱 No detections yet. <a href="{% url 'index' %}">Analyze your first leaf!</a></p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

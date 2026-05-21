@@ -1,0 +1,69 @@
+<!-- accounts/templates/accounts/login.html -->
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — LeafScan AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+</head>
+<body>
+<div class="auth-wrapper">
+
+    <div class="auth-left">
+        <div class="auth-brand">
+            <span class="brand-icon">🌿</span>
+            <span class="brand-name">LeafScan AI</span>
+        </div>
+        <div class="auth-illustration">
+            <div class="leaf leaf-1">🍃</div>
+            <div class="leaf leaf-2">🌱</div>
+            <div class="leaf leaf-3">🍀</div>
+            <div class="leaf leaf-4">🌿</div>
+        </div>
+        <div class="auth-tagline">
+            <h2>Detect plant diseases<br>with the power of AI</h2>
+            <p>Upload a leaf image and get instant diagnosis with treatment recommendations.</p>
+        </div>
+    </div>
+
+    <div class="auth-right">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1>Welcome back</h1>
+                <p>Sign in to your account to continue</p>
+            </div>
+
+            {% if error %}
+            <div class="auth-alert auth-alert-error">❌ {{ error }}</div>
+            {% endif %}
+
+            <form method="POST" class="auth-form">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" name="username" class="auth-input" placeholder="Your username" required autofocus>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <div class="password-wrap">
+                        <input type="password" name="password" id="pw" class="auth-input" placeholder="Your password" required>
+                        <button type="button" class="toggle-pw" onclick="togglePassword('pw', this)">👁</button>
+                    </div>
+                </div>
+                <button type="submit" class="auth-btn">Sign In</button>
+            </form>
+
+            <div class="auth-footer">
+                <p>Don't have an account? <a href="{% url 'register' %}">Create one</a></p>
+            </div>
+        </div>
+    </div>
+
+</div>
+<script src="{% static 'js/auth.js' %}"></script>
+</body>
+</html>

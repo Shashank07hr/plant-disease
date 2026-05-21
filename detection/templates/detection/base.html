@@ -1,0 +1,177 @@
+<!-- detection/templates/detection/base.html -->
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}LeafScan AI{% endblock %}</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- ===================== NAVBAR ===================== -->
+    <nav class="nav">
+        <a href="{% url 'index' %}" class="nav-logo">
+            <span class="logo-icon">🌿</span>
+            <span class="logo-text">LeafScan AI</span>
+        </a>
+
+        <!-- Desktop Nav Links -->
+        <div class="nav-links" id="nav-links">
+            <a href="{% url 'index' %}" class="nav-link {% if request.resolver_match.url_name == 'index' %}active{% endif %}">
+                <span class="nav-icon">🔍</span> Detect
+            </a>
+            <a href="{% url 'history' %}" class="nav-link {% if request.resolver_match.url_name == 'history' %}active{% endif %}">
+                <span class="nav-icon">📋</span> History
+            </a>
+
+            {% if user.is_authenticated %}
+                <div class="nav-divider"></div>
+                <div class="nav-user-menu">
+                    <button class="nav-user-btn" id="user-menu-btn">
+                        <div class="nav-avatar">
+                            {{ user.first_name|first|upper|default:user.username|first|upper }}
+                        </div>
+                        <span class="nav-username">{{ user.first_name|default:user.username }}</span>
+                        <span class="nav-chevron">▾</span>
+                    </button>
+                    <div class="nav-dropdown" id="user-dropdown">
+                        <div class="dropdown-header">
+                            <p class="dropdown-name">{{ user.get_full_name|default:user.username }}</p>
+                            <p class="dropdown-email">{{ user.email }}</p>
+                        </div>
+                        <div class="dropdown-divider"></div>
+                        <a href="{% url 'history' %}" class="dropdown-item">📋 My Detections</a>
+                        <a href="/admin/" class="dropdown-item">⚙️ Admin Panel</a>
+                        <div class="dropdown-divider"></div>
+                        <a href="{% url 'logout' %}" class="dropdown-item dropdown-logout">🚪 Sign Out</a>
+                    </div>
+                </div>
+            {% else %}
+                <a href="{% url 'login' %}" class="nav-link">Login</a>
+                <a href="{% url 'register' %}" class="nav-btn">Get Started</a>
+            {% endif %}
+        </div>
+
+        <!-- Mobile Hamburger -->
+        <button class="nav-hamburger" id="nav-hamburger" aria-label="Toggle menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </nav>
+
+    <!-- Mobile Menu Overlay -->
+    <div class="mobile-menu" id="mobile-menu">
+        <a href="{% url 'index' %}" class="mobile-link">🔍 Detect</a>
+        <a href="{% url 'history' %}" class="mobile-link">📋 History</a>
+        {% if user.is_authenticated %}
+            <div class="mobile-user">
+                <div class="mobile-avatar">{{ user.first_name|first|upper|default:user.username|first|upper }}</div>
+                <div>
+                    <p class="mobile-name">{{ user.get_full_name|default:user.username }}</p>
+                    <p class="mobile-email">{{ user.email }}</p>
+                </div>
+            </div>
+            <a href="{% url 'logout' %}" class="mobile-link mobile-logout">🚪 Sign Out</a>
+        {% else %}
+            <a href="{% url 'login' %}" class="mobile-link">Login</a>
+            <a href="{% url 'register' %}" class="mobile-link">Register</a>
+        {% endif %}
+    </div>
+
+    <!-- ===================== MESSAGES ===================== -->
+    {% if messages %}
+    <div class="messages-container" id="messages-container">
+        {% for message in messages %}
+        <div class="message message-{{ message.tags }}">
+            <span class="message-icon">
+                {% if message.tags == 'success' %}✅
+                {% elif message.tags == 'error' %}❌
+                {% elif message.tags == 'warning' %}⚠️
+                {% else %}ℹ️
+                {% endif %}
+            </span>
+            <span class="message-text">{{ message }}</span>
+            <button class="message-close" onclick="this.parentElement.remove()">×</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- ===================== MAIN CONTENT ===================== -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- ===================== FOOTER ===================== -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <span class="logo-icon">🌿</span>
+                <span class="logo-text">LeafScan AI</span>
+            </div>
+            <p class="footer-copy">© 2024 LeafScan AI · Powered by Deep Learning & Django</p>
+            <div class="footer-links">
+                <a href="{% url 'index' %}">Detect</a>
+                <a href="{% url 'history' %}">History</a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'logout' %}">Logout</a>
+                {% endif %}
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================== SCRIPTS ===================== -->
+    <script src="{% static 'js/app.js' %}"></script>
+
+    <script>
+        // ── User dropdown toggle ──
+        const userBtn = document.getElementById('user-menu-btn');
+        const userDropdown = document.getElementById('user-dropdown');
+
+        if (userBtn && userDropdown) {
+            userBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                userDropdown.classList.toggle('open');
+            });
+            document.addEventListener('click', () => {
+                userDropdown.classList.remove('open');
+            });
+        }
+
+        // ── Mobile hamburger toggle ──
+        const hamburger = document.getElementById('nav-hamburger');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        if (hamburger && mobileMenu) {
+            hamburger.addEventListener('click', () => {
+                hamburger.classList.toggle('open');
+                mobileMenu.classList.toggle('open');
+            });
+        }
+
+        // ── Auto-dismiss messages after 4s ──
+        setTimeout(() => {
+            const container = document.getElementById('messages-container');
+            if (container) {
+                container.style.transition = 'opacity 0.6s';
+                container.style.opacity = '0';
+                setTimeout(() => container.remove(), 600);
+            }
+        }, 4000);
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,77 @@
+{% extends 'detection/base.html' %}
+{% block title %}Result - {{ detection.plant_name }}{% endblock %}
+
+{% block content %}
+<div class="result-page">
+    <div class="result-hero {% if detection.is_healthy %}healthy-bg{% else %}disease-bg{% endif %}">
+        <div class="result-image-wrap">
+            <img src="{{ detection.image.url }}" alt="Analyzed leaf" class="result-img">
+        </div>
+        <div class="result-summary">
+            <div class="status-badge {% if detection.is_healthy %}status-healthy{% else %}status-diseased{% endif %}">
+                {% if detection.is_healthy %}✓ Healthy Plant{% else %}⚠ Disease Detected{% endif %}
+            </div>
+            <h1>{{ detection.plant_name }}</h1>
+            <h2>{{ detection.disease_name }}</h2>
+            <div class="confidence-meter">
+                <span>Confidence</span>
+                <div class="meter-bar">
+                    <div class="meter-fill" style="width: {{ detection.confidence }}%"></div>
+                </div>
+                <strong>{{ detection.confidence }}%</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="result-details">
+        <div class="rec-card">
+            <h3>🌱 Treatment Recommendations</h3>
+            <p>{{ detection.recommendations }}</p>
+        </div>
+
+        <div class="info-grid">
+            <div class="info-item">
+                <label>Plant Type</label>
+                <value>{{ detection.plant_name }}</value>
+            </div>
+            <div class="info-item">
+                <label>Condition</label>
+                <value>{{ detection.disease_name }}</value>
+            </div>
+            <div class="info-item">
+                <label>Confidence</label>
+                <value>{{ detection.confidence }}%</value>
+            </div>
+            <div class="info-item">
+                <label>Analyzed</label>
+                <value>{{ detection.created_at|date:"M d, Y" }}</value>
+            </div>
+        </div>
+
+        <div class="result-actions">
+            <a href="{% url 'index' %}" class="btn-primary">Analyze Another</a>
+            <a href="{% url 'history' %}" class="btn-secondary">View History</a>
+        </div>
+    </div>
+
+    {% if history %}
+    <section class="similar-section">
+        <h2>Other Detections</h2>
+        <div class="detections-grid">
+            {% for d in history %}
+            <a href="{% url 'result' d.pk %}" class="detection-card {% if d.is_healthy %}healthy{% else %}diseased{% endif %}">
+                <div class="card-img">
+                    <img src="{{ d.image.url }}" alt="{{ d.plant_name }}">
+                    <span class="card-badge">{{ d.confidence }}%</span>
+                </div>
+                <div class="card-body">
+                    <p class="card-plant">{{ d.plant_name }}</p>
+                    <p class="card-disease">{{ d.disease_name }}</p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

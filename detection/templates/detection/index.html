@@ -1,0 +1,87 @@
+{% extends 'detection/base.html' %}
+{% load static %}
+{% block title %}LeafScan AI - Plant Disease Detection{% endblock %}
+
+{% block content %}
+
+<div class="hero">
+    <div class="hero-text">
+        <p class="hero-tag">Powered by Deep Learning</p>
+        <h1>Detect Plant<br><em>Diseases Instantly</em></h1>
+        <p class="hero-sub">
+            Upload a leaf photo and get AI-powered diagnosis
+            with treatment recommendations in seconds.
+        </p>
+    </div>
+    <div class="stats-row">
+        <div class="stat"><strong>3</strong><span>Disease Classes</span></div>
+        <div class="stat"><strong>98%+</strong><span>Accuracy</span></div>
+        <div class="stat"><strong>AI</strong><span>Powered</span></div>
+    </div>
+</div>
+
+<section class="upload-section">
+    <form method="post" enctype="multipart/form-data" id="upload-form">
+        {% csrf_token %}
+        <div class="upload-zone" id="drop-zone">
+
+            <div class="upload-preview" id="preview-container" style="display:none;">
+                <img id="preview-img" src="" alt="Leaf Preview">
+                <p class="preview-label">✅ Image ready — click Analyze</p>
+            </div>
+
+            <div class="upload-prompt" id="upload-prompt">
+                <div class="upload-icon">📸</div>
+                <p><strong>Click here to select a leaf image</strong></p>
+                <p class="upload-hint">or drag and drop your file here</p>
+                <p class="upload-hint">JPG · PNG · WebP supported</p>
+            </div>
+
+            <input
+                type="file"
+                name="image"
+                id="leaf-image"
+                accept="image/*"
+                class="file-input-overlay"
+            >
+        </div>
+
+        <button type="submit" class="btn-analyze" id="analyze-btn">
+            <span class="btn-text">Analyze Leaf</span>
+            <span class="btn-icon">→</span>
+        </button>
+    </form>
+</section>
+
+{% if recent %}
+<section class="recent-section">
+    <h2>Recent Detections</h2>
+    <div class="detections-grid">
+        {% for d in recent %}
+        <a href="{% url 'result' d.pk %}"
+           class="detection-card {% if d.is_healthy %}healthy{% else %}diseased{% endif %}">
+            <div class="card-img">
+                <img src="{{ d.image.url }}" alt="{{ d.plant_name }}">
+                <span class="card-badge">{{ d.confidence }}%</span>
+            </div>
+            <div class="card-body">
+                <p class="card-plant">{{ d.plant_name }}</p>
+                <p class="card-disease">{{ d.disease_name }}</p>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<div class="loading-overlay" id="loading-overlay">
+    <div class="loader-content">
+        <div class="leaf-spinner">🌿</div>
+        <p>Analyzing your leaf...</p>
+        <div class="progress-bar">
+            <div class="progress-fill"></div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
